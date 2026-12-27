@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordle Full-Stack &amp; Solver Bot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-tiles" aria-hidden="true">
+        <span class="mini-tile correct">W</span>
+        <span class="mini-tile present">O</span>
+        <span class="mini-tile absent">R</span>
+        <span class="mini-tile correct">D</span>
+        <span class="mini-tile present">L</span>
+        <span class="mini-tile correct">E</span>
+      </div>
+      <div>
+        <h1>Wordle &amp; Solver Bot</h1>
+        <p class="subtitle">Pure Python + SQLite + Equivalence-Class Solver</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="new-game-btn" class="btn btn-primary" type="button">New Game</button>
+      <button id="stats-btn" class="btn btn-secondary" type="button">Stats</button>
+      <button id="help-btn" class="btn btn-secondary" type="button">How It Works</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="game-column" aria-label="Wordle Game Board">
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div class="status-bar">
+        <span id="game-status-pill" class="pill pill-playing">PLAYING</span>
+        <span id="hard-mode-pill" class="pill pill-hard">HARD MODE</span>
+        <span id="attempts-label" class="muted">Attempt 1 of 6</span>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="6 by 5 Wordle grid"></div>
+
+      <div id="keyboard" class="keyboard" aria-label="On-screen keyboard"></div>
+    </section>
+
+    <aside class="solver-panel" aria-label="Tactical Assistant">
+      <div class="panel-header">
+        <h2>Tactical Assistant</h2>
+        <span id="remaining-count-badge" class="badge">12,479 left</span>
+      </div>
+      <p class="panel-desc">
+        <strong>Hard Mode</strong> is active: green positions and yellow letters must be reused, and guesses cannot repeat.
+        Hints are limited to <strong>2 indirect logical clues</strong> per game, and <strong>Auto-Solve</strong> unlocks after <strong>4 attempts</strong>.
+      </p>
+
+      <div class="solver-controls">
+        <button id="hint-btn" class="btn btn-secondary" type="button">Get Hint (2 left)</button>
+        <button id="bot-step-btn" class="btn btn-secondary" type="button">Bot Play 1 Turn</button>
+        <button id="auto-solve-btn" class="btn btn-accent" type="button">Auto-Solve (Locked)</button>
+      </div>
+      <p id="solver-lock-note" class="lock-note muted">Complete 4 attempts to unlock Bot &amp; Auto-Solve.</p>
+
+      <div class="solver-section">
+        <h3>Active Hard Mode Locks</h3>
+        <div id="constraints-box" class="constraints-box"></div>
+      </div>
+
+      <div class="solver-section">
+        <div class="section-header">
+          <h3>Logical Hints</h3>
+          <span id="hints-counter" class="muted">0 / 2 used</span>
+        </div>
+        <div id="hints-list" class="hints-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="stats-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Statistics (SQLite)</h2>
+        <button class="icon-btn" data-close-modal="stats-modal" type="button" aria-label="Close stats">✕</button>
+      </div>
+      <div id="stats-summary" class="stats-grid"></div>
+      <h3 class="modal-subheading">Guess Distribution</h3>
+      <div id="stats-distribution" class="distribution-list"></div>
+      <h3 class="modal-subheading">Recent Completed Games</h3>
+      <div id="recent-games" class="recent-games"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>How Wordle &amp; This App Work</h2>
+        <button class="icon-btn" data-close-modal="help-modal" type="button" aria-label="Close help">✕</button>
+      </div>
+      <div class="help-content">
+        <p>Guess the secret 5-letter word in 6 tries.</p>
+        <ul class="legend">
+          <li><span class="legend-chip correct">Green</span> Letter is in the word and in the right spot.</li>
+          <li><span class="legend-chip present">Yellow</span> Letter is in the word, in a different spot.</li>
+          <li><span class="legend-chip absent">Gray</span> Letter is not left in any remaining slot.</li>
+        </ul>
+        <h3>Two-Pass Duplicate Letter Rule</h3>
+        <p>
+          Pass 1 locks in exact <strong>Green</strong> matches first so a duplicate letter earlier in your guess
+          never steals a Green match later. Pass 2 assigns <strong>Yellow</strong> only up to the remaining
+          unused count of that letter in the target.
+        </p>
+        <h3>Challenge Rules</h3>
+        <ol class="flow-list">
+          <li><strong>Hard Mode:</strong> Revealed Green letters stay locked in place, Yellow letters must be reused, and exact words cannot be repeated.</li>
+          <li><strong>Indirect Hints:</strong> Up to 2 logical clues per game (unlocked after 1 attempt) requiring deduction—no word spoilers.</li>
+          <li><strong>Restricted Auto-Solve:</strong> Bot Play &amp; Auto-Solve unlock only after you complete 4 attempts.</li>
+          <li><strong>Full-Stack Persistence:</strong> SQLite stores games, guesses, hints, and stats; the solver ranks candidates by information gain.</li>
+        </ol>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
